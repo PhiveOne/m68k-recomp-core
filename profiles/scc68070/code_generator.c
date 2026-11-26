@@ -1357,6 +1357,49 @@ static bool has_matching_pc_idx_offset_load(const GenesisRom *rom,
     return false;
 }
 
+/* A register-based spelling of the same signed-offset table:
+ *   lea table(pc),An; move.w (d8,An,Dn.w),Dn; jmp (d8,An,Dn.w)
+ * Prove all three adjacent instructions and an identical index/displacement.
+ * This does not infer targets from arbitrary JMP (An,Xn) values. */
+static void seed_an_idx_dispatch_targets(const GenesisRom *rom,
+                                         const M68KInstr *jump,
+                                         AddrSet *worklist)
+{
+    if (!rom || !jump || jump->addr < 8 || jump->word_count != 2 ||
+        (jump->src_ea >> 3) != EA_An_IDX) return;
+    uint16_t ext = jump->words[1];
+    if (ext & 0x8F00u) return; /* Dn.w, unscaled brief extension only. */
+    int areg = jump->src_ea & 7, dreg = (ext >> 12) & 7;
+    M68KInstr lea, load;
+    if (!m68k_decode(rom, jump->addr - 8, &lea) ||
+        !m68k_decode(rom, jump->addr - 4, &load)) return;
+    if (lea.byte_length != 4 || lea.mnemonic != MN_LEA ||
+        lea.src_ea != ((EA_PCR << 3) | PCR_PC_DISP) || lea.reg != areg ||
+        load.byte_length != 4 || load.mnemonic != MN_MOVE || load.size != M68K_SIZE_W ||
+        load.src_ea != jump->src_ea || load.dst_ea != ((EA_Dn << 3) | dreg) ||
+        load.words[1] != ext) return;
+    uint32_t base = (uint32_t)(lea.addr + 2 + (int32_t)(int16_t)lea.words[1] +
+                               (int32_t)(int8_t)ext);
+    if (base >= rom->rom_size || (base & 1u)) return;
+    uint32_t lo = base > 0x1000u ? base - 0x1000u : 0;
+    uint32_t hi = base + 0x1000u;
+    if (hi < base || hi > rom->rom_size) hi = rom->rom_size;
+    uint32_t targets[128];
+    int count = 0;
+    M68KValidatorOptions options = {0};
+    for (unsigned i = 0; i < 128 && base + (uint64_t)i * 2 + 1 < rom->rom_size; i++) {
+        uint32_t a = base + i * 2;
+        int16_t offset = (int16_t)(((uint16_t)rom->rom_data[a] << 8) | rom->rom_data[a + 1]);
+        uint32_t target = (uint32_t)((int32_t)base + offset);
+        M68KInstr probe;
+        if ((target & 1u) || target < lo || target >= hi || !m68k_decode(rom, target, &probe) ||
+            m68k_validate(&probe, &options) != M68K_LEGAL) break;
+        targets[count++] = target;
+    }
+    if (count >= 2)
+        for (int i = 0; i < count; i++) addrset_insert(worklist, targets[i]);
+}
+
 static void seed_pc_idx_dispatch_targets(const GenesisRom *rom,
                                          const M68KInstr *jmp_instr,
                                          AddrSet *worklist,
@@ -1575,6 +1618,7 @@ static void scan_function(const GenesisRom *rom, uint32_t start_addr,
                 if (instr.has_target && instr.target_addr != pc) {
                     addrset_insert(&worklist, instr.target_addr);
                 } else {
+                    seed_an_idx_dispatch_targets(rom, &instr, &worklist);
                     /* Computed dispatch (no static target). If this is a
                      * (d8,PC,Xn) JMP, try to discover Duff's-device or
                      * offset-table targets at the JMP base and seed them
