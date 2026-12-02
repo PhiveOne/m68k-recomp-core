@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -- compulsory for this file; see LICENSE-SCOPE.md. The rest of the repository is MIT. */
 /* Bounded all-path proof for return-address consumers. */
 #include "return_capture.h"
 

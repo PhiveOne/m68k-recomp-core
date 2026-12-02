@@ -13,8 +13,8 @@ This repository was seeded on 2026-07-17 from:
   decoding required by SCC68070 while retaining the shared 68000 instruction
   set.
 
-The clean-room sources are copyright Matthew Stan and licensed under the
-included PolyForm Noncommercial License 1.0.0. No Clown68000/ClownMDEmu or
+The clean-room sources are copyright Matthew Stan. Licensing is stated in
+LICENSE-SCOPE.md. No Clown68000/ClownMDEmu or
 CeDImu source is included.
 
 # Archived extraction candidate
@@ -35,6 +35,6 @@ ed3422e8fa91601e7e358d31c00bce469b33af46 are retained by
 The original-profile reversions in 4335c8d158c6cd881598675d623dd3fe3e1f84da
 and cf9aaeb are superseded by the canonical SCC68070 split-tail stack/return
 handling and portable file I/O. Shared bound-block execution and inline native
-retirement remain as integrated by canonical PR #22. The whole repository is
-licensed under PolyForm Noncommercial 1.0.0, as established on canonical main.
+retirement remain as integrated by canonical PR #22. Licensing is stated in
+LICENSE-SCOPE.md.
 

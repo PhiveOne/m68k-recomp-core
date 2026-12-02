@@ -2,8 +2,10 @@
 
 Copyright (c) 2026 Matthew Stanley
 
-m68k-recomp-core is licensed under the
-[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+The files of m68k-recomp-core listed in [LICENSE-SCOPE.md](LICENSE-SCOPE.md) are licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0),
+whose text is in `LICENSES/PolyForm-Noncommercial-1.0.0.txt`. In this statement, `LICENSE` means that
+license. The rest of the repository is MIT and needs no additional permission.
 The permissions below are a separate grant in addition to that license; they
 do not change its standard text.
 
