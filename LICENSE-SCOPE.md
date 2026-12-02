@@ -1,19 +1,7 @@
 # License scope
 
-The repository's current aggregate license classification is `PolyForm-Noncommercial-1.0.0`.
+This repository is licensed as a whole under the PolyForm Noncommercial License 1.0.0 in [LICENSE](LICENSE), with the additional permissions in [PERMISSIONS.md](PERMISSIONS.md). There is no other license for it.
 
-The canonical repository contains non-owner contributions, including contributions by Nick Clyde, John Freed, geno55 and menskiz0r. Their existing PolyForm Noncommercial terms remain applicable. This owner grant does not assert rights over those contributions.
+It contains contributions by Matthew Stanley (also credited as Matthew Stan or Matt Stanley) and by Nick Clyde, John Freed, geno55 and menskiz0r. All of them are distributed here under those terms. Third-party copyrights and attributions remain applicable.
 
-Matthew Stanley (also credited as Matthew Stan or Matt Stanley) additionally
-offers all contributions for which he holds copyright in this repository under
-the MIT terms in [LICENSES/MATTHEW-STANLEY-MIT.txt](LICENSES/MATTHEW-STANLEY-MIT.txt). This grant includes his
-contributions present in existing revisions and branches as of 2026-11-27,
-including donor code copied into this repository. A recipient may use this MIT
-grant for those contributions even when an older revision or retained donor
-notice states PolyForm Noncommercial or GPL terms.
-
-The grant covers only rights held by Matthew Stanley. It does not relicense
-third-party contributions, remove any attribution, or change the license of a
-combined work that includes third-party code with additional conditions. All
-third-party copyrights, license texts and per-file notices remain applicable.
-Previously granted licenses remain available.
+Between 2026-11-26 and 2026-12-02 this file also offered Matthew Stanley's own contributions under MIT terms. That offer is withdrawn from this revision onward and does not apply to later revisions. Licenses already granted for earlier revisions remain available for those revisions.
