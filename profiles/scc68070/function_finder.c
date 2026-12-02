@@ -290,6 +290,7 @@ static void add_function(FunctionList *list, uint32_t addr) {
 
 static void function_finder_run_impl(const GenesisRom *rom, FunctionList *list,
                                      const GameConfig *cfg, bool module) {
+    int irq_callbacks = 0, library_returns = 0;
     s_ff_cfg = cfg;
     memset(addr_seen, 0, sizeof(addr_seen));
     s_work_top = 0;
@@ -457,12 +458,45 @@ static void function_finder_run_impl(const GenesisRom *rom, FunctionList *list,
                 int16_t d16  = (int16_t)instr.words[1];
                 uint32_t tgt = instr.addr + 2 + (int32_t)d16;
                 M68KInstr t;
-                if (tgt < rom->rom_size && m68k_decode(rom, tgt, &t) &&
+                /* OS-9 service $2A publishes A0 as a driver IRQ callback.
+                 * Prove the adjacent registration gate, rather than treating
+                 * every LEA of a legal-looking string/table as executable. */
+                bool callback_registration = false;
+                uint32_t gate_pc = instr.addr + instr.byte_length;
+                M68KInstr gate;
+                if (cfg && cfg->trap0_inline_service_word && instr.mnemonic == MN_LEA &&
+                    instr.reg == 0 && gate_pc + 4u <= rom->rom_size &&
+                    m68k_decode(rom, gate_pc, &gate) && gate.words[0] == 0x4e40u &&
+                    gate.byte_length == 2 && rom_read16(rom, gate_pc + 2) == 0x002au)
+                    callback_registration = true;
+                /* OS-9 library calls push a PC-relative return, then the
+                 * library code vector, load its paired A3 data vector and
+                 * RTS into the callee. The return after that RTS is code even
+                 * when it starts with an ordinary stack-restoring MOVEA. */
+                bool library_return = false;
+                if (cfg && cfg->trap0_inline_service_word && instr.mnemonic == MN_PEA &&
+                    tgt == gate_pc + 10u && gate_pc + 10u <= rom->rom_size &&
+                    rom_read16(rom, gate_pc) == 0x2f2bu &&
+                    rom_read16(rom, gate_pc + 4u) == 0x266bu &&
+                    (int32_t)(int16_t)rom_read16(rom, gate_pc + 6u) ==
+                        (int32_t)(int16_t)rom_read16(rom, gate_pc + 2u) + 0x400 &&
+                    rom_read16(rom, gate_pc + 8u) == 0x4e75u)
+                    library_return = true;
+                if (!(tgt & 1u) && tgt < rom->rom_size && m68k_decode(rom, tgt, &t) &&
                     m68k_validate(&t, &vopts) == M68K_LEGAL &&
-                    (t.mnemonic == MN_BRA || t.mnemonic == MN_JMP) &&
-                    t.has_target &&
+                    (callback_registration || library_return ||
+                     ((t.mnemonic == MN_BRA || t.mnemonic == MN_JMP) && t.has_target)) &&
                     !game_config_is_blacklisted(cfg, tgt)) {
+                    int previous_count = list->count;
                     add_function(list, tgt);
+                    if (list->count != previous_count &&
+                        (callback_registration || library_return)) {
+                        irq_callbacks += callback_registration;
+                        library_returns += library_return;
+                        printf("[FunctionFinder] OS-9 %s $%06X from $%06X\n",
+                               callback_registration ? "IRQ callback" : "library return",
+                               tgt, instr.addr);
+                    }
                 }
             }
 
@@ -486,6 +520,9 @@ static void function_finder_run_impl(const GenesisRom *rom, FunctionList *list,
     }
 
     printf("[FunctionFinder] %d functions found\n", list->count);
+    if (cfg && cfg->trap0_inline_service_word)
+        printf("[FunctionFinder] New OS-9 entries: irq_callbacks=%d library_returns=%d\n",
+               irq_callbacks, library_returns);
     printf("[FunctionFinder] %d speculative paths terminated by validator\n",
            s_invalid_terminations);
     printf("[FunctionFinder] Jump-table discovery: pc_indexed=%d "
