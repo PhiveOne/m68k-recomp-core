@@ -1,6 +1,6 @@
 # m68k-recomp-core
 
-This repository is licensed under the PolyForm Noncommercial License 1.0.0; see [LICENSE](LICENSE), [PERMISSIONS.md](PERMISSIONS.md) and [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
+This repository is MIT ([LICENSE](LICENSE)), except four Genesis-profile files that are compulsorily PolyForm Noncommercial 1.0.0 because they carry other authors' contributions; see [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
 
 Shared clean-room Motorola 68000-family static-recompiler frontend used by
 [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) and
@@ -113,7 +113,8 @@ sections 6 and 8, and
 
 ## License
 
-For this project's code covered by the [PolyForm Noncommercial License](LICENSE),
+The repository is MIT except the four files listed in [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
+For those files, covered by the [PolyForm Noncommercial License](LICENSES/PolyForm-Noncommercial-1.0.0.txt),
 [PERMISSIONS.md](PERMISSIONS.md) grants standing permission for voluntary
 donations, sponsorships, and advertising revenue, including support for broader
 development initiatives. Payment must not buy access to the software, games
