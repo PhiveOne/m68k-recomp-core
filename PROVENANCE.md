@@ -35,6 +35,6 @@ ed3422e8fa91601e7e358d31c00bce469b33af46 are retained by
 The original-profile reversions in 4335c8d158c6cd881598675d623dd3fe3e1f84da
 and cf9aaeb are superseded by the canonical SCC68070 split-tail stack/return
 handling and portable file I/O. Shared bound-block execution and inline native
-retirement remain as integrated by canonical PR #22. Existing licence grants,
-third-party terms and the owner MIT grant are unchanged.
+retirement remain as integrated by canonical PR #22. The whole repository is
+licensed under PolyForm Noncommercial 1.0.0, as established on canonical main.
 
