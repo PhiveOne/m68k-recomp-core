@@ -59,6 +59,48 @@ static bool invalid_before_return_pop(const M68KInstr *ins)
         || m68k_is_call(ins);
 }
 
+/* Local change: after the return slot is popped, a path can take it back
+ * with a read through -(A7) (MOVE.L -(SP),D0) and then RTS to the caller as
+ * normal. The Revenge of Shinobi's sound driver does this at $078C4A, so its
+ * "pop" at $078BFE is conditional. Returns true when some path from `pc`
+ * reads through -(A7) before leaving the routine, or when the walk cannot be
+ * completed within its bounds (unproven, so treated as a possible retake). */
+static bool retake_reachable(const GenesisRom *rom, uint32_t pc,
+                             uint32_t *seen, int *seen_count)
+{
+    for (int guard = 0; guard < 256; guard++) {
+        for (int i = 0; i < *seen_count; i++)
+            if (seen[i] == pc)
+                return false;
+        if (*seen_count >= RETURN_CAPTURE_MAX_NODES || pc + 1 >= rom->rom_size)
+            return true;
+        seen[(*seen_count)++] = pc;
+        M68KInstr ins;
+        if (!m68k_decode(rom, pc, &ins))
+            return true;
+        if (ins.src_ea == ((EA_An_PRE << 3) | 7)
+                && (ins.mnemonic == MN_MOVE || ins.mnemonic == MN_MOVEA))
+            return true;
+        uint32_t fallthrough = pc + ins.byte_length;
+        if (ins.mnemonic == MN_Bcc || ins.mnemonic == MN_DBcc) {
+            if (ins.has_target && retake_reachable(rom, ins.target_addr, seen, seen_count))
+                return true;
+            pc = fallthrough;
+            continue;
+        }
+        if (ins.mnemonic == MN_BRA) {
+            if (!ins.has_target)
+                return true;
+            pc = ins.target_addr;
+            continue;
+        }
+        if (m68k_is_terminator(&ins))
+            return false;
+        pc = fallthrough;
+    }
+    return true;
+}
+
 static bool prove_from(ProofContext *ctx, uint32_t pc)
 {
     int node_index = -1;
@@ -91,7 +133,9 @@ static bool prove_from(ProofContext *ctx, uint32_t pc)
         goto done;
 
     if (is_return_pop(&ins)) {
-        result = true;
+        uint32_t seen[RETURN_CAPTURE_MAX_NODES];
+        int seen_count = 0;
+        result = !retake_reachable(ctx->rom, pc + ins.byte_length, seen, &seen_count);
         goto done;
     }
     if (invalid_before_return_pop(&ins))
