@@ -4071,7 +4071,12 @@ static void emit_instr(FILE *f, const GenesisRom *rom,
             "    if (!_tasv) g_cpu.SR |= (1u<<2);\n"
             "    if (_tasv >> 7) g_cpu.SR |= (1u<<3);\n",
             src_expr);
-        {
+        /* Local change: on the Genesis bus the write cycle of TAS's
+         * read-modify-write to memory does not complete, so only a data
+         * register gets bit 7. Gargoyles returns its damage result with
+         * TAS on two RAM flags; writing them back killed the player on the
+         * first hit. */
+        if (((instr->src_ea >> 3) & 7) == 0) {
             ExtReader er2; er_init(&er2, instr);
             char set_expr[64];
             snprintf(set_expr, sizeof(set_expr), "_tasv | 0x80u");
