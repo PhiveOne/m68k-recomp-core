@@ -51,6 +51,21 @@ static unsigned return_pop_bytes(const M68KInstr *ins)
     return 0;
 }
 
+/* Local change: MOVE -(SP),<ea> re-reads a slot popped earlier on this path
+ * and moves A7 back over it (Strider's vibrato routine at $0B032E pops its
+ * return address, so every early RTS skips the caller's frequency write,
+ * and only the vibrato path takes it back with MOVE.L -(A7),D0 before its
+ * RTS). Code generation tracks the read as _sp_popped -= width. */
+static unsigned return_restore_bytes(const M68KInstr *ins)
+{
+    if (ins->mnemonic != MN_MOVE
+            || (ins->size != M68K_SIZE_W && ins->size != M68K_SIZE_L)
+            || ins->src_ea != ((EA_An_PRE << 3) | 7)
+            || ea_uses_sp(ins->dst_ea))
+        return 0;
+    return ins->size == M68K_SIZE_L ? 4u : 2u;
+}
+
 static bool invalid_stack_operation(const M68KInstr *ins)
 {
     /* Apart from the first capture and final RTS, do not prove through SP
@@ -121,6 +136,28 @@ static bool prove_from(ProofContext *ctx, uint32_t pc, unsigned popped)
             || (!popped && pop_bytes == 4 && ins.size == M68K_SIZE_L))) {
         result = prove_from(ctx, fallthrough, popped + pop_bytes);
         goto done;
+    }
+    /* Local change: the counted-unwind proof (plain exits allowed) also
+     * follows two stack-balanced forms. The path-local byte count, which
+     * code generation keeps the same way, still selects each exit's unwind.
+     *  - A restore through MOVE -(SP) of bytes this path popped.
+     *  - A call: the generated call wrapper balances the callee's slot and
+     *    leaves _sp_popped alone. Strider's note-timer routine at $0B0314
+     *    calls its key-off routine, then pops its return address so its RTS
+     *    skips the rest of the caller's channel update.
+     * The single-slot proof used for call-site tail transfer is unchanged. */
+    if (ctx->allow_plain_exit) {
+        unsigned restore = return_restore_bytes(&ins);
+        if (restore) {
+            if (popped >= restore)
+                result = prove_from(ctx, fallthrough, popped - restore);
+            goto done;
+        }
+        if (m68k_is_call(&ins) && !ea_uses_sp(ins.src_ea)
+                && !ea_uses_sp(ins.dst_ea)) {
+            result = prove_from(ctx, fallthrough, popped);
+            goto done;
+        }
     }
     if (invalid_stack_operation(&ins))
         goto done;

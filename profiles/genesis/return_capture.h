@@ -25,5 +25,7 @@ bool m68k_return_capture_is_unconditional(const GenesisRom *rom, uint32_t start)
 /* Every path must be understood by the same bounded proof. Plain RTS exits
  * may coexist with exits consuming complete return slots through longword,
  * word or MOVEM pops. The path-local byte count selects the actual unwind;
- * this does not authorize unconditional call-site tail transfer. */
+ * this does not authorize unconditional call-site tail transfer.
+ * Local change: this proof also follows calls and MOVE -(SP) restores of
+ * bytes the path popped (see return_capture.c). */
 bool m68k_return_capture_has_capturing_exit(const GenesisRom *rom, uint32_t start);

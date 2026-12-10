@@ -84,6 +84,18 @@ int main(void)
     EXIT_CASE("mixed-width pops consume complete return slots", true,
               0x381F, 0x2A1F, 0x3C1F, 0x4E75);
     EXIT_CASE("a partial return-slot pop is not proven", false, 0x381F, 0x4E75);
+    /* Local change: Strider's sound driver ($0B032E, $0B0314). */
+    EXIT_CASE("pop then conditional MOVE -(SP) restore selects counted unwind", true,
+              0x201F, 0x4A40, 0x6702, 0x2027, 0x4E75);
+    EXIT_CASE("restore without a prior pop is not proven", false, 0x2027, 0x4E75);
+    EXIT_CASE("restore of more bytes than popped is not proven", false,
+              0x301F, 0x2027, 0x4E75);
+    EXIT_CASE("call before capture selects counted unwind", true,
+              0x6102, 0x201F, 0x4E75);
+    EXIT_CASE("call after capture selects counted unwind", true,
+              0x201F, 0x6102, 0x4E75, 0x4E75);
+    EXIT_CASE("MOVE -(SP) write after capture is still not proven", false,
+              0x201F, 0x2F00, 0x4E75);
     EXIT_CASE("unbounded pop cycle is not proven", false, 0x281F, 0x60FC);
 
     /* Genuine captures leave the slot consumed: the RTS skips the caller. */
