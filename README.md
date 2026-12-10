@@ -1,6 +1,6 @@
 # m68k-recomp-core
 
-Current licensing and the grant for existing owner contributions are documented in [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
+This repository is MIT ([LICENSE](LICENSE)), except four Genesis-profile files that are compulsorily PolyForm Noncommercial 1.0.0 because they carry other authors' contributions; see [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
 
 Shared clean-room Motorola 68000-family static-recompiler frontend used by
 [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) and
@@ -113,7 +113,8 @@ sections 6 and 8, and
 
 ## License
 
-For this project's code covered by the [PolyForm Noncommercial License](LICENSE),
+The repository is MIT except the four files listed in [LICENSE-SCOPE.md](LICENSE-SCOPE.md).
+For those files, covered by the [PolyForm Noncommercial License](LICENSES/PolyForm-Noncommercial-1.0.0.txt),
 [PERMISSIONS.md](PERMISSIONS.md) grants standing permission for voluntary
 donations, sponsorships, and advertising revenue, including support for broader
 development initiatives. Payment must not buy access to the software, games
@@ -122,3 +123,20 @@ built with it, or their updates, features, or game content, including early acce
 Matthew Stanley has authority from the relevant copyright holders to grant
 these permissions for the project's PolyForm-covered code. Third-party
 components and code explicitly licensed under other terms retain those terms.
+
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [cdirecomp](https://github.com/mstan/cdirecomp) — Philips CD-i
+- [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) — Sega Genesis / Mega Drive
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
